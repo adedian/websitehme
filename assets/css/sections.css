@@ -109,9 +109,10 @@
 .story-steps { position: relative; list-style: none; display: grid; gap: 18px; padding-left: clamp(28px, 3.6vw, 46px); counter-reset: st; }
 .story-steps::before { content: ""; position: absolute; left: 8px; top: 36px; bottom: 36px; width: 2px; background: rgba(255, 255, 255, .14); }
 .story-steps::after { content: ""; position: absolute; left: 8px; top: 36px; bottom: 36px; width: 2px; background: linear-gradient(var(--color-accent-bright), var(--color-accent)); transform-origin: 0 0; transform: scaleY(var(--k, .12)); transition: transform .65s var(--ease-out); }
-.story-step { position: relative; min-height: clamp(220px, 32vh, 300px); padding: 26px 28px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .06); background: rgba(255, 255, 255, .02); display: grid; align-content: center; gap: 12px; opacity: .55; transition: opacity .45s, background-color .45s, border-color .45s; }
+.story-step { position: relative; min-height: clamp(260px, 38vh, 360px); padding: 26px 28px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .02); display: grid; align-content: center; gap: 12px; opacity: .55; cursor: pointer; transition: opacity .45s, background-color .45s, border-color .45s; }
+.story-step:hover { opacity: .88; border-color: rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .05); }
 .story-step::before { content: ""; position: absolute; left: calc(clamp(28px, 3.6vw, 46px) * -1 + 1px); top: 50%; width: 16px; height: 18px; margin-top: -9px; background: #2c5275; clip-path: var(--hex); transition: background-color .4s, transform .4s var(--ease-out); }
-.story-step.is-on { opacity: 1; background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .16); }
+.story-step.is-on { opacity: 1; background: rgba(255, 255, 255, .08); border-color: rgba(253, 184, 19, .38); }
 .story-step.is-on::before { background: var(--color-accent-bright); transform: scale(1.35); }
 .story-icon { width: 68px; height: 76px; display: grid; place-items: center; background: #fff; clip-path: var(--hex); }
 .story-icon img { width: 42px; height: 42px; object-fit: contain; }

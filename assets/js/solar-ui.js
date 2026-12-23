@@ -228,20 +228,70 @@
   /* ================================================================== scroll storytelling ======================== */
   function initStory(root) {
     var steps = $$('[data-step]', root), slides = $$('.story-slide', root);
-    var list = $('[data-story-steps]', root), tag = $('[data-story-tag]', root), num = $('[data-story-num]', root);
-    if (!steps.length || !('IntersectionObserver' in window)) return;
+    var list = $('[data-story-steps]', root), visual = $('.story-visual', root);
+    var tag = $('[data-story-tag]', root), num = $('[data-story-num]', root);
+    if (!steps.length) return;
+    var activeIdx = -1, ticking = false, manualLockUntil = 0;
+
     function activate(i) {
+      if (i < 0 || i >= steps.length || i === activeIdx) return;
+      activeIdx = i;
       steps.forEach(function (s, k) { s.classList.toggle('is-on', k === i); });
       slides.forEach(function (s, k) { s.classList.toggle('is-on', k === i); });
       if (tag) tag.textContent = steps[i].getAttribute('data-tag') || '';
       if (num) num.textContent = ('0' + (i + 1)).slice(-2);
       if (list) list.style.setProperty('--k', ((i + 1) / steps.length).toFixed(3));
     }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) activate(steps.indexOf(en.target)); });
-    }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });
-    steps.forEach(function (s) { io.observe(s); });
+
+    function sync() {
+      ticking = false;
+      if (Date.now() < manualLockUntil) return;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var vr = visual ? visual.getBoundingClientRect() : null;
+      var focusY = (vr && vr.height > 0) ? (vr.top + vr.height * 0.48) : (vh * 0.45);
+      focusY = Math.max(vh * 0.25, Math.min(vh * 0.65, focusY));
+      var best = 0, bestDist = Infinity;
+      steps.forEach(function (s, idx) {
+        var r = s.getBoundingClientRect();
+        var center = r.top + r.height * 0.5;
+        var dist = Math.abs(center - focusY);
+        if (dist < bestDist) { bestDist = dist; best = idx; }
+      });
+      activate(best);
+    }
+
+    function onScroll() {
+      if (!ticking) { ticking = true; requestAnimationFrame(sync); }
+    }
+
+    steps.forEach(function (s, idx) {
+      s.addEventListener('click', function () {
+        manualLockUntil = Date.now() + 700;
+        activate(idx);
+      });
+    });
+
+    if ('IntersectionObserver' in window) {
+      var active = false;
+      new IntersectionObserver(function (entries) {
+        var on = entries[0].isIntersecting;
+        if (on && !active) {
+          active = true;
+          window.addEventListener('scroll', onScroll, { passive: true });
+          window.addEventListener('resize', onScroll, { passive: true });
+          onScroll();
+        } else if (!on && active) {
+          active = false;
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onScroll);
+        }
+      }, { rootMargin: '20% 0px 20% 0px' }).observe(root);
+    } else {
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+    }
     activate(0);
+    sync();
   }
 
   /* ================================================================== lightbox =================================== */
@@ -307,7 +357,7 @@
   var ex = $('[data-explorer]'); if (ex) initExplorer(ex);
   var pj = $('[data-pj-filters]'); if (pj) initPortfolio(pj);
   var sc = $('[data-showcase]'); if (sc) initShowcase(sc);
-  var st = $('[data-story]'); if (st) initStory(st);
+  $$('.story[data-story]').forEach(initStory);
   var lb = $$('[data-lightbox]'); if (lb.length) initLightbox(lb);
   var pf = $('[data-post-filter]'); if (pf) initPostFilter(pf);
 })();
