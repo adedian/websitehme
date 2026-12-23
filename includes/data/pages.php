@@ -58,6 +58,7 @@ return [
     ]],
     'company-profile' => ['template' => 'company-profile', 'meta' => [
         'key' => 'company-profile', 'path' => 'company-profile/', 'body_class' => 'page-profile',
+        'assets' => ['css' => [], 'js' => ['js/profile-viewer.js']],
         'title' => 'Company Profile - ' . $name,
         'description' => 'Company profile resmi PT Hexa Multi Energi: buka presentasi interaktif atau unduh dokumen profil perusahaan.',
         'og_image' => $up . '2026/03/WhatsApp-Image-2025-09-09-at-14.05.26-2-scaled.jpeg',

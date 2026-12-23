@@ -245,6 +245,12 @@ return [
     // ---- company profile page
     'profile.h1'             => 'Profil Perusahaan',
     'profile.frame_title'    => 'Profil Perusahaan PT Hexa Multi Energi',
+    'profile.chapters'       => 'Bab profil perusahaan',
+    'profile.overview'       => 'Ringkasan',
+    'profile.present'        => 'Presentasi',
+    'profile.download_short' => 'Unduh ({size})',
+    'profile.new_tab'        => 'Tab Baru',
+    'profile.loading'        => 'Memuat profil perusahaan…',
     'profile.pdf_label'      => 'Profil Perusahaan (PDF)',
     'profile.pdf_unsupported' => 'Peramban Anda tidak dapat menampilkan PDF di halaman ini.',
     'profile.pdf_open_new'   => 'Buka PDF di tab baru',

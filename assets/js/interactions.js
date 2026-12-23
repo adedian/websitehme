@@ -83,11 +83,22 @@
   /* ---------- mobile navigation + dropdown ---------- */
   var toggle = $('.menu-toggle');
   var nav = $('#primary-nav');
+  var siteHeader = $('.site-header');
+  var backdrop = null;
+  if (siteHeader && toggle && nav) {
+    backdrop = document.createElement('div');
+    backdrop.className = 'nav-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    siteHeader.parentNode.insertBefore(backdrop, siteHeader.nextSibling);
+    backdrop.addEventListener('click', function () { setNav(false); });
+  }
   function setNav(open) {
     if (!toggle || !nav) return;
     if (open) $$('[data-lang-switch].is-open').forEach(function (b) { b.classList.remove('is-open'); $('.lang-btn', b).setAttribute('aria-expanded', 'false'); });
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     nav.classList.toggle('is-open', open);
+    document.body.classList.toggle('nav-open', open);
+    if (backdrop) backdrop.classList.toggle('is-open', open);
   }
   function closeSub(li) {
     li.classList.remove('is-open');

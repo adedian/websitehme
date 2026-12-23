@@ -243,6 +243,12 @@ return [
     // ---- company profile page
     'profile.h1'             => 'Company Profile',
     'profile.frame_title'    => 'Company Profile PT Hexa Multi Energi',
+    'profile.chapters'       => 'Company profile chapters',
+    'profile.overview'       => 'Overview',
+    'profile.present'        => 'Present',
+    'profile.download_short' => 'Download ({size})',
+    'profile.new_tab'        => 'New Tab',
+    'profile.loading'        => 'Loading company profile…',
     'profile.pdf_label'      => 'Company Profile PDF',
     'profile.pdf_unsupported' => 'Your browser cannot display the PDF on this page.',
     'profile.pdf_open_new'   => 'Open the PDF in a new tab',

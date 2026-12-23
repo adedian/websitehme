@@ -1,7 +1,7 @@
 <?php
 /**
- * Company Profile page: opens the official company profile directly, full screen under the site header.
- *  - presentation/index.html  -> interactive presentation, loaded straight into a full-height frame
+ * Company Profile page: opens the official company profile inside a single clean command bar shell under the site header.
+ *  - presentation/index.html  -> interactive presentation (its own duplicate header is hidden via profile-viewer.js)
  *  - *.pdf                    -> used (full-height viewer) when there is no presentation
  *  - HME-Company-Profile.zip  -> offline copy, offered as a download
  * Links are only rendered for files that actually exist.
@@ -24,29 +24,61 @@ $hasContent = $presentation || $pdf;
 if ($hasContent) {
     $GLOBALS['page']['hide_footer'] = true; // the profile owns the whole screen
 }
+
+$playIcon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.55.83l11-7.5a1 1 0 0 0 0-1.66l-11-7.5A1 1 0 0 0 7 4.5z"/></svg>';
+$dlIcon = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+$extIcon = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M10 14L19 5M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>';
 ?>
 <h1 class="sr-only"><?= e(t('profile.h1')) ?></h1>
 
 <?php if ($hasContent): ?>
-    <section class="profile-full" aria-label="<?= e(t('profile.frame_title')) ?>">
-        <?php if ($presentation): ?>
-            <iframe src="<?= e($presentationUrl) ?>" title="<?= e(t('profile.frame_title')) ?>" allow="fullscreen"></iframe>
-        <?php else: ?>
-            <object data="<?= e($pdfUrl) ?>#view=FitH" type="application/pdf" aria-label="<?= e(t('profile.pdf_label')) ?>">
-                <p class="profile-fallback"><?= e(t('profile.pdf_unsupported')) ?> <a href="<?= e($pdfUrl) ?>" target="_blank" rel="noopener"><?= e(t('profile.pdf_open_new')) ?></a>.</p>
-            </object>
-        <?php endif; ?>
+    <section class="profile-shell" aria-label="<?= e(t('profile.frame_title')) ?>">
+        <div class="profile-bar">
+            <div class="wrap profile-bar-in">
+                <?php if ($presentation): ?>
+                    <nav class="profile-chapters" aria-label="<?= e(t('profile.chapters')) ?>" data-profile-chapters data-overview="<?= e(t('profile.overview')) ?>"></nav>
+                <?php else: ?>
+                    <span class="profile-bar-title"><?= e(t('profile.h1')) ?></span>
+                <?php endif; ?>
 
-        <div class="profile-tools" role="group" aria-label="<?= e(t('profile.options')) ?>">
+                <div class="profile-actions" role="group" aria-label="<?= e(t('profile.options')) ?>">
+                    <?php if ($presentation): ?>
+                        <button type="button" class="profile-act profile-act--primary" data-profile-present>
+                            <?= $playIcon ?>
+                            <span><?= e(t('profile.present')) ?></span>
+                        </button>
+                    <?php endif; ?>
+                    <?php if ($pdf): ?>
+                        <a class="profile-act" href="<?= e($pdfUrl) ?>" download title="<?= e(t('profile.download_pdf', ['size' => $fmt($dir . '/' . $pdf)])) ?>" aria-label="<?= e(t('profile.download_pdf', ['size' => $fmt($dir . '/' . $pdf)])) ?>">
+                            <?= $dlIcon ?>
+                            <span><?= e(t('profile.download_short', ['size' => $fmt($dir . '/' . $pdf)])) ?></span>
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($zip): ?>
+                        <a class="profile-act" href="<?= e(url('assets/company-profile/' . $zip)) ?>" download title="<?= e(t('profile.download_zip', ['size' => $fmt($dir . '/' . $zip)])) ?>" aria-label="<?= e(t('profile.download_zip', ['size' => $fmt($dir . '/' . $zip)])) ?>">
+                            <?= $dlIcon ?>
+                            <span><?= e(t('profile.download_short', ['size' => $fmt($dir . '/' . $zip)])) ?></span>
+                        </a>
+                    <?php endif; ?>
+                    <a class="profile-act profile-act--icon" href="<?= e($presentation ? $presentationUrl : $pdfUrl) ?>" target="_blank" rel="noopener" title="<?= e(t('profile.open_new_tab')) ?>" aria-label="<?= e(t('profile.open_new_tab')) ?>">
+                        <?= $extIcon ?>
+                        <span class="profile-act-label"><?= e(t('profile.new_tab')) ?></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-stage" data-profile-stage>
+            <div class="profile-loader" data-profile-loader aria-hidden="true">
+                <span class="hex hex--num">H</span>
+                <span><?= e(t('profile.loading')) ?></span>
+            </div>
             <?php if ($presentation): ?>
-                <a href="<?= e($presentationUrl) ?>" target="_blank" rel="noopener"><?= e(t('profile.open_new_tab')) ?></a>
-            <?php endif; ?>
-            <?php if ($pdf): ?>
-                <a href="<?= e($pdfUrl) ?>" target="_blank" rel="noopener"><?= e(t('profile.open_pdf')) ?></a>
-                <a href="<?= e($pdfUrl) ?>" download><?= e(t('profile.download_pdf', ['size' => $fmt($dir . '/' . $pdf)])) ?></a>
-            <?php endif; ?>
-            <?php if ($zip): ?>
-                <a href="<?= e(url('assets/company-profile/' . $zip)) ?>" download><?= e(t('profile.download_zip', ['size' => $fmt($dir . '/' . $zip)])) ?></a>
+                <iframe data-profile-frame src="<?= e($presentationUrl) ?>" title="<?= e(t('profile.frame_title')) ?>" allow="fullscreen"></iframe>
+            <?php else: ?>
+                <object data="<?= e($pdfUrl) ?>#view=FitH" type="application/pdf" aria-label="<?= e(t('profile.pdf_label')) ?>">
+                    <p class="profile-fallback"><?= e(t('profile.pdf_unsupported')) ?> <a href="<?= e($pdfUrl) ?>" target="_blank" rel="noopener"><?= e(t('profile.pdf_open_new')) ?></a>.</p>
+                </object>
             <?php endif; ?>
         </div>
     </section>
