@@ -156,7 +156,8 @@
 
   /* ---------- back to top ---------- */
   var topBtn = $('[data-to-top-btn]');
-  if (topBtn && 'IntersectionObserver' in window) {
+  // Not on the company profile viewer: it is exactly one screen tall, and the sentinel at 120vh would make it scroll.
+  if (topBtn && !$('.profile-shell') && 'IntersectionObserver' in window) {
     var s2 = document.createElement('div');
     s2.setAttribute('aria-hidden', 'true');
     s2.style.cssText = 'position:absolute;top:120vh;left:0;width:1px;height:1px;pointer-events:none';

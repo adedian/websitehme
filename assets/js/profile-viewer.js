@@ -35,8 +35,17 @@
     if (!doc.head || doc.getElementById('hme-embed-style')) return;
     var style = doc.createElement('style');
     style.id = 'hme-embed-style';
-    style.textContent = '.hdr{display:none!important}html{scroll-padding-top:16px!important}';
+    style.textContent = [
+      '.hdr{display:none!important}',
+      'html{scroll-padding-top:16px!important}',
+      'html.paged{scroll-padding-top:0!important}',
+      // The deck sizes each chapter as "screen minus its header" (--hh). The header is hidden here, so give that space back.
+      // .01px rather than 0: present.js reads a 0 as "not set" and falls back to 64.
+      'html:not(.present){--hh:.01px!important}'
+    ].join('');
     doc.head.appendChild(style);
+    // Let the deck re-fit its chapters to the new height.
+    doc.defaultView.dispatchEvent(new doc.defaultView.Event('resize'));
   }
 
   function scrollActiveIntoView(btn) {
